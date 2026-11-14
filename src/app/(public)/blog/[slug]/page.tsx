@@ -37,7 +37,8 @@ export async function generateMetadata({
   const title = post.metaTitle || post.title;
   const description = post.metaDescription || post.excerpt || settings.description || "";
   return {
-    title,
+    // Custom meta titles are used verbatim; plain titles get the layout template.
+    title: post.metaTitle ? { absolute: post.metaTitle } : post.title,
     description,
     openGraph: {
       type: "article",

@@ -87,23 +87,19 @@ export default async function HomePage() {
             <QrGenerator />
           </div>
           <aside className="flex flex-col gap-4">
-            <div className="rounded-xl border border-border/60 bg-muted/30 p-5">
-              <h3 className="font-semibold">Recommended Resource</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Get instant access to our free resource pack and templates.
-              </p>
-              {directLink ? (
+            {directLink && (
+              <div className="rounded-xl border border-border/60 bg-muted/30 p-5">
+                <h3 className="font-semibold">Recommended Resource</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Get instant access to our free resource pack and templates.
+                </p>
                 <DirectLinkButton
                   url={directLink.url}
                   label={directLink.label}
                   className="mt-4 w-full"
                 />
-              ) : (
-                <div className="mt-4 rounded-lg border border-dashed border-border p-3 text-center text-xs text-muted-foreground">
-                  No direct link configured yet. Add one in the Ad Manager.
-                </div>
-              )}
-            </div>
+              </div>
+            )}
             <div className="rounded-xl border border-border/60 bg-muted/30 p-5">
               <h3 className="font-semibold">More tools coming</h3>
               <p className="mt-1 text-sm text-muted-foreground">

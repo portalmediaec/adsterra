@@ -91,11 +91,15 @@ function isParagraphBlock(block: string): boolean {
 
 /**
  * Returns the block index AFTER which the in-article ad should be injected
- * (i.e. immediately after the 2nd paragraph). Returns -1 if there are fewer
- * than two paragraphs.
+ * (i.e. immediately after the 2nd paragraph). If the article doesn't contain
+ * two plain paragraphs (e.g. heading-heavy posts), it falls back to injecting
+ * after the 2nd block so the ad still lands in the middle of the content.
+ * Returns -1 when there is nothing to inject between.
  */
 export function getInArticleAdBlockIndex(markdown: string): number {
   const blocks = splitMarkdownBlocks(markdown);
+  if (blocks.length === 0) return -1;
+
   let paraCount = 0;
   for (let i = 0; i < blocks.length; i++) {
     if (isParagraphBlock(blocks[i])) {
@@ -103,5 +107,5 @@ export function getInArticleAdBlockIndex(markdown: string): number {
       if (paraCount === 2) return i;
     }
   }
-  return -1;
+  return blocks.length >= 2 ? 1 : -1;
 }

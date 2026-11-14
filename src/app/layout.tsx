@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   const title = `${s.siteName}${s.tagline ? ` — ${s.tagline}` : ""}`;
-  return {
+  const metadata: Metadata = {
     title: { default: title, template: `%s | ${s.siteName}` },
     description: s.description || s.tagline || "Free web tools and resource guides.",
     metadataBase: new URL("https://example.com"),
@@ -32,6 +32,13 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: "summary_large_image" },
     icons: { icon: s.logo || "/logo.svg" },
   };
+
+  // Google Search Console verification is managed from the admin Settings tab.
+  if (s.googleVerification && s.googleVerification.trim()) {
+    metadata.verification = { google: s.googleVerification.trim() };
+  }
+
+  return metadata;
 }
 
 export const viewport = {
@@ -44,18 +51,8 @@ export const viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const settings = await getSettings();
-
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        {settings.googleVerification && (
-          <meta
-            name="google-site-verification"
-            content={settings.googleVerification}
-          />
-        )}
-      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
