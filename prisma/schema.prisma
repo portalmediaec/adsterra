@@ -1,0 +1,74 @@
+// Prisma schema for the Tools + Blog + Ad-monetization platform.
+// Equivalent SQL tables: categories, posts, ad_slots, site_settings.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  color     String?  // optional accent for badges
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  posts     Post[]
+}
+
+model Post {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  excerpt       String?
+  content       String   // Markdown body
+  coverImage    String?
+  published     Boolean  @default(false)
+  featured      Boolean  @default(false)
+
+  // SEO block
+  metaTitle       String?
+  metaDescription String?
+
+  // Optional per-article Smart Direct Link override
+  directLinkOverride String?
+  directLinkLabel    String?
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, createdAt])
+  @@index([categoryId])
+}
+
+model AdSlot {
+  id        String   @id // stable key: header | sidebar | in-article | social-bar | popunder | direct-link
+  name      String
+  code      String   @default("")
+  enabled   Boolean  @default(false)
+  device    String   @default("all") // all | mobile | desktop
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSetting {
+  id                  String   @id @default("singleton")
+  siteName            String   @default("ToolHub")
+  tagline             String?
+  logo                String?
+  description         String?
+  pinterest           String?
+  xUrl                String?
+  facebook            String?
+  contactEmail        String?
+  googleVerification  String? // google-site-verification meta content
+  defaultDirectLink   String? // global Smart Direct Link used by buttons
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
