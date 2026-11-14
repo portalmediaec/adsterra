@@ -3,7 +3,7 @@ import { ArrowRight, Wrench, BookOpen, Zap } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { getDirectLink } from "@/lib/ads";
-import { QrGenerator } from "@/components/tools/qr-generator";
+import { QrTools } from "@/components/tools/qr-tools";
 import { BlogGrid } from "@/components/site/blog-grid";
 import { DirectLinkButton } from "@/components/ads/DirectLinkButton";
 import { Button } from "@/components/ui/button";
@@ -78,13 +78,13 @@ export default async function HomePage() {
             <p className="text-muted-foreground">Fast, free utilities that run right in your browser.</p>
           </div>
           <Badge variant="outline" className="hidden sm:inline-flex">
-            QR Generator
+            QR Generator &amp; Reader
           </Badge>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <QrGenerator />
+            <QrTools />
           </div>
           <aside className="flex flex-col gap-4">
             {directLink && (
