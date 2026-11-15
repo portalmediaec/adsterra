@@ -3,13 +3,14 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FileText, Megaphone, Settings as SettingsIcon, LogOut, ExternalLink, Plus, Loader2 } from "lucide-react";
+import { FileText, Megaphone, Settings as SettingsIcon, LogOut, ExternalLink, Plus, Loader2, Wrench } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { CmsManager } from "./cms-manager";
+import { ToolsManager } from "./tools-manager";
 import { AdManager } from "./ad-manager";
 import { SettingsManager } from "./settings-manager";
 import type { AdminCategory } from "./post-editor";
@@ -92,9 +93,12 @@ export function AdminDashboard({ siteName, email }: { siteName: string; email: s
 
       <main className="mx-auto max-w-7xl px-4 py-6 md:px-6">
         <Tabs defaultValue="content">
-          <TabsList className="mb-6 grid w-full grid-cols-3 sm:w-auto sm:grid-cols-none">
+          <TabsList className="mb-6 grid w-full grid-cols-2 sm:w-auto sm:grid-cols-none">
             <TabsTrigger value="content">
               <FileText className="mr-2 h-4 w-4" /> Content
+            </TabsTrigger>
+            <TabsTrigger value="tools">
+              <Wrench className="mr-2 h-4 w-4" /> Tools
             </TabsTrigger>
             <TabsTrigger value="ads">
               <Megaphone className="mr-2 h-4 w-4" /> Ads
@@ -131,6 +135,10 @@ export function AdminDashboard({ siteName, email }: { siteName: string; email: s
                 </Button>
               </div>
             </div>
+          </TabsContent>
+
+          <TabsContent value="tools">
+            <ToolsManager />
           </TabsContent>
 
           <TabsContent value="ads">

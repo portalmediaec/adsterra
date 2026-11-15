@@ -48,6 +48,35 @@ model Post {
   @@index([categoryId])
 }
 
+model Tool {
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  name               String
+  description        String   @default("")
+  widget             String   @default("qr-generator") // qr-generator | qr-reader | future widgets
+  howTo              String   @default("") // Markdown instructions shown below the widget
+  metaTitle          String?
+  metaDescription    String?
+  directLinkOverride String?
+  directLinkLabel    String?
+  published          Boolean  @default(true)
+  order              Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  faqs               ToolFaq[]
+}
+
+model ToolFaq {
+  id       String @id @default(cuid())
+  toolId   String
+  tool     Tool   @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  question String
+  answer   String
+  order    Int    @default(0)
+
+  @@index([toolId])
+}
+
 model AdSlot {
   id        String   @id // stable key: header | sidebar | in-article | social-bar | popunder | direct-link
   name      String

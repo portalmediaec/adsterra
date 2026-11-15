@@ -184,6 +184,112 @@ Budgeting isn't restriction; it's intention. A good budget tells your money wher
     });
   }
 
+  // --- Tools (each with its own SEO page + FAQs) ---
+  const sampleTools = [
+    {
+      slug: "qr-code-generator",
+      name: "QR Code Generator",
+      description:
+        "Create a free, downloadable QR code for any link, text, or contact card — right in your browser, no signup required.",
+      widget: "qr-generator",
+      order: 1,
+      metaTitle: "Free QR Code Generator Online — Download PNG",
+      metaDescription:
+        "Generate free QR codes for URLs, text, and Wi-Fi in seconds. Choose size, colors and error correction, then download a high-resolution PNG. No signup.",
+      howTo: `## How to create a QR code
+1. Type or paste your content — a URL, plain text, or anything you want to encode.
+2. Pick the pixel size and error-correction level. Higher correction survives damage and logos better.
+3. Optionally change the foreground and background colors to match your brand.
+4. Click **Download PNG** to save your QR code. It works instantly in print and on screens.
+
+## Tips for reliable QR codes
+- Keep the content short: shorter data means a simpler, easier-to-scan code.
+- Use dark foreground on a light background for maximum scanner compatibility.
+- Always test the printed code with at least two different phones before mass production.`,
+      faqs: [
+        {
+          question: "Is this QR code generator really free?",
+          answer:
+            "Yes. You can create unlimited QR codes for free, with no watermark, no account, and no expiration.",
+        },
+        {
+          question: "Do the QR codes expire?",
+          answer:
+            "No. These are static QR codes — the content is encoded directly into the image, so they keep working forever.",
+        },
+        {
+          question: "Can I use the generated codes commercially?",
+          answer:
+            "Absolutely. Use them on menus, packaging, business cards, posters, or anywhere you like — commercial use included.",
+        },
+        {
+          question: "Does it work offline?",
+          answer:
+            "Yes. The QR code is generated locally in your browser using JavaScript, so once the page is loaded it works without sending data anywhere.",
+        },
+      ],
+    },
+    {
+      slug: "qr-code-reader",
+      name: "QR Code Reader",
+      description:
+        "Decode QR codes from an image on your device or scan them live with your camera. Everything runs locally — nothing is uploaded.",
+      widget: "qr-reader",
+      order: 2,
+      metaTitle: "QR Code Reader Online — Scan from Image or Camera",
+      metaDescription:
+        "Read and decode QR codes online for free. Upload an image or use your camera to scan a QR code instantly. 100% private — nothing leaves your browser.",
+      howTo: `## How to read a QR code
+1. **From an image:** drag and drop a picture of the QR code into the drop zone, or click it to browse your files.
+2. **With the camera:** click *Scan with camera*, allow the permission prompt, and point the camera at the code.
+3. The decoded content appears instantly. Use **Copy** to grab the text, or **Open link** if the code contains a URL.
+
+## Troubleshooting scans
+- Make sure the whole code is visible and not blurred or cut off.
+- Images with very low contrast may fail — try increasing brightness or taking a closer shot.
+- Camera scanning requires a secure context (HTTPS) and permission from your browser.`,
+      faqs: [
+        {
+          question: "Is my QR code data uploaded to a server?",
+          answer:
+            "No. Decoding happens entirely inside your browser with JavaScript. Your images and camera frames never leave your device.",
+        },
+        {
+          question: "How do I scan a QR code from a saved image?",
+          answer:
+            "Drop the image into the upload area or click it to pick a file. The reader decodes PNG, JPG, and WebP images automatically.",
+        },
+        {
+          question: "Why can't the scanner read my QR code?",
+          answer:
+            "Common causes are blur, glare, cropping, or very low resolution. Try a sharper image, get closer, or enable better lighting.",
+        },
+        {
+          question: "Does it work on iPhone and Android?",
+          answer:
+            "Yes. The reader works in any modern mobile browser, and camera scanning uses the rear camera by default.",
+        },
+      ],
+    },
+  ];
+
+  for (const t of sampleTools) {
+    const { faqs, ...rest } = t;
+    const tool = await db.tool.upsert({
+      where: { slug: t.slug },
+      update: {},
+      create: { ...rest, published: true },
+    });
+    const existingFaqs = await db.toolFaq.count({ where: { toolId: tool.id } });
+    if (existingFaqs === 0) {
+      for (const [i, f] of faqs.entries()) {
+        await db.toolFaq.create({
+          data: { toolId: tool.id, question: f.question, answer: f.answer, order: i },
+        });
+      }
+    }
+  }
+
   console.log("Seed complete.");
 }
 

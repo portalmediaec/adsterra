@@ -3,7 +3,8 @@ import { ArrowRight, Wrench, BookOpen, Zap } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { getDirectLink } from "@/lib/ads";
-import { QrTools } from "@/components/tools/qr-tools";
+import { ToolsGrid } from "@/components/site/tool-card";
+import { getPublishedTools } from "@/lib/tools";
 import { BlogGrid } from "@/components/site/blog-grid";
 import { DirectLinkButton } from "@/components/ads/DirectLinkButton";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ export const revalidate = 60;
 export default async function HomePage() {
   const [settings, directLink] = await Promise.all([getSettings(), getDirectLink()]);
 
-  const [posts, categories] = await Promise.all([
+  const [posts, categories, tools] = await Promise.all([
     db.post.findMany({
       where: { published: true },
       orderBy: { createdAt: "desc" },
@@ -22,6 +23,7 @@ export default async function HomePage() {
       include: { category: true },
     }),
     db.category.findMany({ orderBy: { name: "asc" } }),
+    getPublishedTools(),
   ]);
 
   const serializedPosts = posts.map((p) => ({
@@ -56,7 +58,7 @@ export default async function HomePage() {
             )}
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Button asChild size="lg">
-                <Link href="#tools">
+                <Link href="/tools">
                   <Wrench className="mr-2 h-4 w-4" /> Try the tools
                 </Link>
               </Button>
@@ -74,17 +76,17 @@ export default async function HomePage() {
       <section id="tools" className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-16">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Micro-Tools</h2>
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Free Online Tools</h2>
             <p className="text-muted-foreground">Fast, free utilities that run right in your browser.</p>
           </div>
           <Badge variant="outline" className="hidden sm:inline-flex">
-            QR Generator &amp; Reader
+            100% Free · No signup
           </Badge>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <QrTools />
+            <ToolsGrid tools={tools} />
           </div>
           <aside className="flex flex-col gap-4">
             {directLink && (

@@ -7,6 +7,8 @@ import { Calendar, Clock, ChevronRight, ArrowLeft } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { getAdSlot, getDirectLink } from "@/lib/ads";
+import { getPublishedTools } from "@/lib/tools";
+import { ToolsLinks } from "@/components/site/tools-links";
 import { AdRenderer } from "@/components/ads/AdRenderer";
 import { AdUnit } from "@/components/ads/AdUnit";
 import { DirectLinkButton } from "@/components/ads/DirectLinkButton";
@@ -82,10 +84,11 @@ export default async function ArticlePage({
 
   if (!post || !post.published) notFound();
 
-  const [settings, inArticleSlot, directLink] = await Promise.all([
+  const [settings, inArticleSlot, directLink, tools] = await Promise.all([
     getSettings(),
     getAdSlot("in-article"),
     getDirectLink(post),
+    getPublishedTools(),
   ]);
 
   const minutes = readingTime(post.content);
@@ -264,6 +267,8 @@ export default async function ArticlePage({
                 </nav>
               </div>
             )}
+
+            <ToolsLinks tools={tools} title="Free Tools" />
 
             <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
               <AdUnit
