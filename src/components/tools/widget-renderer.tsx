@@ -4,6 +4,7 @@ import { QrReader } from "@/components/tools/qr-reader";
 import { VideoDownloader } from "@/components/tools/video-downloader";
 import { DomainNameGenerator } from "@/components/tools/domain-name-generator";
 import { HostingCalculator } from "@/components/tools/hosting-calculator";
+import { LinkShortener } from "@/components/tools/link-shortener";
 
 /**
  * Maps a tool's `widget` key (stored in the DB, editable from the admin)
@@ -21,6 +22,8 @@ export function ToolWidget({ widget }: { widget: string }) {
       return <DomainNameGenerator />;
     case "hosting-calculator":
       return <HostingCalculator />;
+    case "link-shortener":
+      return <LinkShortener />;
     default:
       return (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 p-10 text-center">

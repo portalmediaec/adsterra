@@ -404,6 +404,50 @@ Budgeting isn't restriction; it's intention. A good budget tells your money wher
         },
       ],
     },
+    {
+      slug: "link-shortener",
+      name: "Link Shortener",
+      description:
+        "Turn long URLs into clean short links with click tracking and instant QR codes — free, fast, no signup.",
+      widget: "link-shortener",
+      order: 6,
+      metaTitle: "Free Link Shortener — Short URLs with Click Tracking",
+      metaDescription:
+        "Shorten long URLs for free and track clicks on every link. Instant QR code included for each short link. No signup required.",
+      howTo: `## How to shorten a link
+1. Paste the long URL into the box and hit **Shorten**.
+2. Copy your short link — it looks like yoursite.com/s/x7Kp2q — or download its QR code.
+3. Share it anywhere: social bios, print, messaging apps.
+4. Come back any time: the **Recent links** list shows how many clicks each link received.
+
+## Good to know
+- Short links redirect instantly (HTTP 302) — no interstitials, no delays.
+- Every redirect is counted, so you can measure which links actually get traffic.
+- Only public http(s) links are allowed; private or local addresses are rejected for safety.
+- Your recent-links list lives in your browser (localStorage) — clearing it never deletes the links themselves.`,
+      faqs: [
+        {
+          question: "Are the short links permanent?",
+          answer:
+            "Yes. Once created, a short link keeps working and redirects to the destination URL. Nothing expires. Shortening the same URL again always returns the existing link instead of creating a duplicate.",
+        },
+        {
+          question: "Can I see how many people clicked?",
+          answer:
+            "Yes. Every link has a built-in click counter that increments on each visit. The Recent links list on the tool page refreshes the counts every time you open it.",
+        },
+        {
+          question: "What kind of URLs can I shorten?",
+          answer:
+            "Any public http or https link. For safety we reject private, local and malformed addresses (localhost, internal IPs, non-web schemes) as well as links longer than 2,048 characters.",
+        },
+        {
+          question: "Is there a redirect page with ads or delays?",
+          answer:
+            "No. Redirects are immediate HTTP 302s — visitors go straight to the destination, which keeps the experience fast and spam-free.",
+        },
+      ],
+    },
   ];
 
   for (const t of sampleTools) {

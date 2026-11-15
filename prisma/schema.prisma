@@ -77,6 +77,14 @@ model ToolFaq {
   @@index([toolId])
 }
 
+model ShortLink {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  url       String
+  clicks    Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
 model AdSlot {
   id        String   @id // stable key: header | sidebar | in-article | social-bar | popunder | direct-link
   name      String

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, FileVideo, Globe, QrCode, ScanLine, Server, Wrench } from "lucide-react";
+import { ArrowRight, FileVideo, Globe, Link2, QrCode, ScanLine, Server, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ToolData } from "@/lib/tools";
@@ -10,6 +10,7 @@ export function ToolIcon({ widget, className }: { widget: string; className?: st
   if (widget === "video-downloader") return <FileVideo className={className} />;
   if (widget === "domain-generator") return <Globe className={className} />;
   if (widget === "hosting-calculator") return <Server className={className} />;
+  if (widget === "link-shortener") return <Link2 className={className} />;
   return <Wrench className={className} />;
 }
 
