@@ -2,6 +2,8 @@ import { Wrench } from "lucide-react";
 import { QrGenerator } from "@/components/tools/qr-generator";
 import { QrReader } from "@/components/tools/qr-reader";
 import { VideoDownloader } from "@/components/tools/video-downloader";
+import { DomainNameGenerator } from "@/components/tools/domain-name-generator";
+import { HostingCalculator } from "@/components/tools/hosting-calculator";
 
 /**
  * Maps a tool's `widget` key (stored in the DB, editable from the admin)
@@ -15,6 +17,10 @@ export function ToolWidget({ widget }: { widget: string }) {
       return <QrReader />;
     case "video-downloader":
       return <VideoDownloader />;
+    case "domain-generator":
+      return <DomainNameGenerator />;
+    case "hosting-calculator":
+      return <HostingCalculator />;
     default:
       return (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 p-10 text-center">

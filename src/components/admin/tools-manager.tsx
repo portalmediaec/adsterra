@@ -85,6 +85,9 @@ interface ToolFormState {
 const WIDGET_OPTIONS = [
   { value: "qr-generator", label: "QR Generator" },
   { value: "qr-reader", label: "QR Reader" },
+  { value: "video-downloader", label: "Video Downloader" },
+  { value: "domain-generator", label: "Domain Name Generator" },
+  { value: "hosting-calculator", label: "Hosting Cost Calculator" },
 ];
 
 const widgetLabel = (value: string) =>

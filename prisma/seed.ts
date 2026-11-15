@@ -314,6 +314,96 @@ Budgeting isn't restriction; it's intention. A good budget tells your money wher
         },
       ],
     },
+    {
+      slug: "domain-name-generator",
+      name: "Domain Name Generator",
+      description:
+        "Brainstorm brandable domain ideas from one keyword and instantly check which look available — powered by public DNS, right in your browser.",
+      widget: "domain-generator",
+      order: 4,
+      metaTitle: "Free Domain Name Generator — Instant Availability Check",
+      metaDescription:
+        "Generate brandable domain name ideas from your keyword and check availability for .com, .io, .dev and more. Fast, free and browser-based.",
+      howTo: `## How to find a great domain name
+1. Type one keyword — your brand, project or niche — into the box.
+2. Pick the extensions you care about (.com, .io, .dev and more).
+3. Hit **Generate names** to get up to 24 brandable ideas, from exact matches to creative prefixes and suffixes.
+4. Each idea is checked against public DNS servers: if a domain has no DNS records at all, it is most likely unregistered.
+5. Copy your favourites or open a registrar search to buy the one you love.
+
+## Choosing the right extension
+- **.com** is still the safest pick for credibility and type-in traffic.
+- **.io, .dev and .tech** are popular with developer tools and SaaS products.
+- **.ai** works well for AI products, but premium pricing is common.
+- Avoid lookalike tricks (0 for o, 1 for l) — they leak traffic and confuse users.`,
+      faqs: [
+        {
+          question: "How does the availability check work?",
+          answer:
+            "When a domain is registered it almost always has nameservers attached, so the tool queries public DNS servers (DNS-over-HTTPS) for NS records. If a domain returns no record at all (NXDOMAIN), it is very likely unregistered. It is a fast, reliable estimate — the definitive answer is always your registrar's checkout page.",
+        },
+        {
+          question: "Can I buy the domain directly here?",
+          answer:
+            "No. The generator is a free brainstorming and checking tool. Every result includes a link that opens a registrar search so you can review the real price and buy it there.",
+        },
+        {
+          question: "Which extensions are supported?",
+          answer:
+            "You can toggle .com, .net, .org, .io, .dev, .app, .ai, .co, .xyz, .online, .site and .tech, and combine your keyword with as many extensions as you like.",
+        },
+        {
+          question: "Are the results 100% accurate?",
+          answer:
+            "The DNS-based estimate is very accurate for normal domains, but edge cases exist: domains registered without nameservers can look available, and some premium or reserved names are excluded. Always confirm on the registrar's site before committing to a name.",
+        },
+      ],
+    },
+    {
+      slug: "hosting-cost-calculator",
+      name: "Hosting Cost Calculator",
+      description:
+        "Estimate the bandwidth and storage your site really needs, project 12 months of growth and compare hosting plan costs before you buy.",
+      widget: "hosting-calculator",
+      order: 5,
+      metaTitle: "Free Hosting Cost Calculator — Bandwidth & Plan Comparison",
+      metaDescription:
+        "Calculate your website's monthly bandwidth and storage from real traffic numbers, project one year of growth and compare shared, VPS, cloud and dedicated plan costs.",
+      howTo: `## How to estimate your hosting needs
+1. Enter your monthly pageviews, pages per visit and average page size — your analytics dashboard has all three.
+2. Add the storage your files need and your expected monthly growth.
+3. The calculator works out your monthly bandwidth now and 12 months from now.
+4. Compare the reference plans (shared, VPS, cloud, dedicated) — edit their prices to match the quotes you received.
+5. Pick the cheapest plan that still covers your projected traffic with headroom.
+
+## Rules of thumb
+- Bandwidth ≈ pageviews × pages per visit × page size. A page 100 KB lighter saves real money at scale.
+- Always leave 30–50% headroom over your estimate for traffic spikes and caching overhead.
+- "Unmetered" plans still have CPU and RAM limits — check those columns in your provider's table too.
+- A CDN in front of your site can cut origin bandwidth by 60–90% for static content.`,
+      faqs: [
+        {
+          question: "How is the bandwidth estimate calculated?",
+          answer:
+            "Monthly bandwidth = pageviews × pages per visit × average page size. For example, 50,000 visits × 3 pages × 1.5 MB ≈ 220 GB per month. The 12-month projection applies your monthly growth rate on top of that number.",
+        },
+        {
+          question: "Are the plan prices realistic?",
+          answer:
+            "The defaults are average market prices — shared around $3.50, VPS around $12, cloud around $25 and dedicated around $80 per month. Every price field is editable, so you can paste the exact quotes from your provider and compare them against your measured needs.",
+        },
+        {
+          question: "My provider offers unlimited bandwidth — do I still need this?",
+          answer:
+            "Yes, for a different reason. Unlimited plans are limited by CPU and RAM, and serving heavy traffic from an overloaded shared server hurts your SEO and conversion rates. Knowing your real bandwidth helps you decide when it is time to upgrade.",
+        },
+        {
+          question: "Does this calculator store my traffic data?",
+          answer:
+            "No. Every calculation runs locally in your browser — your numbers are never sent to a server, saved or shared.",
+        },
+      ],
+    },
   ];
 
   for (const t of sampleTools) {
