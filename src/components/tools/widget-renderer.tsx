@@ -1,6 +1,7 @@
 import { Wrench } from "lucide-react";
 import { QrGenerator } from "@/components/tools/qr-generator";
 import { QrReader } from "@/components/tools/qr-reader";
+import { VideoDownloader } from "@/components/tools/video-downloader";
 
 /**
  * Maps a tool's `widget` key (stored in the DB, editable from the admin)
@@ -12,6 +13,8 @@ export function ToolWidget({ widget }: { widget: string }) {
       return <QrGenerator />;
     case "qr-reader":
       return <QrReader />;
+    case "video-downloader":
+      return <VideoDownloader />;
     default:
       return (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 p-10 text-center">

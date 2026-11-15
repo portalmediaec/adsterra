@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, QrCode, ScanLine, Wrench } from "lucide-react";
+import { ArrowRight, FileVideo, QrCode, ScanLine, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ToolData } from "@/lib/tools";
@@ -7,6 +7,7 @@ import type { ToolData } from "@/lib/tools";
 export function ToolIcon({ widget, className }: { widget: string; className?: string }) {
   if (widget === "qr-reader") return <ScanLine className={className} />;
   if (widget === "qr-generator") return <QrCode className={className} />;
+  if (widget === "video-downloader") return <FileVideo className={className} />;
   return <Wrench className={className} />;
 }
 

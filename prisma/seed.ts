@@ -271,6 +271,49 @@ Budgeting isn't restriction; it's intention. A good budget tells your money wher
         },
       ],
     },
+    {
+      slug: "video-downloader",
+      name: "Video Downloader",
+      description:
+        "Save videos from direct file links or from pages that expose video metadata. Fast, free and browser-friendly.",
+      widget: "video-downloader",
+      order: 3,
+      metaTitle: "Free Video Downloader Online — Save MP4 & WebM",
+      metaDescription:
+        "Download videos online for free. Paste a direct video link or a page with video metadata and save MP4, WebM or MOV files with a progress bar. No signup.",
+      howTo: `## How to download a video
+1. Copy the link of the video file, or the link of the page that hosts it.
+2. Paste it into the box and click **Fetch video**.
+3. Check the file name, type and size, then hit **Download** and watch the progress bar.
+4. For very large files the download starts natively in your browser instead of showing a progress bar.
+
+## Supported sources
+- Direct video links ending in .mp4, .webm, .ogv, .mov or .m4v.
+- Pages that expose Open Graph video metadata (og:video) — common on free stock footage sites, self-hosted videos and Wikimedia Commons.
+- Streaming platforms that intentionally block downloading (YouTube, TikTok, Netflix…) are **not** supported — downloading from those services violates their terms of service.`,
+      faqs: [
+        {
+          question: "Which websites does the Video Downloader support?",
+          answer:
+            "Any direct video link (files ending in .mp4, .webm, .mov, .m4v or .ogv) and any page that exposes og:video metadata, such as free stock footage sites, self-hosted videos and Wikimedia Commons. Platforms that block downloads, like YouTube or TikTok, are not supported because downloading from them violates their terms of service.",
+        },
+        {
+          question: "Is there a file size limit?",
+          answer:
+            "Files up to 150 MB download with a live progress bar in the browser. Larger files (up to 500 MB) are handed to your browser's native downloader, so they stream without using memory.",
+        },
+        {
+          question: "Do you store the videos I download?",
+          answer:
+            "No. Files stream through a temporary server connection to enable the download and are never saved on our servers. We keep no logs of the URLs you fetch.",
+        },
+        {
+          question: "Why is my link not working?",
+          answer:
+            "The most common causes are: the page does not expose a direct video file, the video uses encrypted or segmented streaming (HLS/DASH), or the site blocks automated access. Only direct video files and og:video pages can be downloaded.",
+        },
+      ],
+    },
   ];
 
   for (const t of sampleTools) {
