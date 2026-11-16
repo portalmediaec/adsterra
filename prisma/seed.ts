@@ -448,6 +448,51 @@ Budgeting isn't restriction; it's intention. A good budget tells your money wher
         },
       ],
     },
+    {
+      slug: "ai-video-generator",
+      name: "AI Video Generator",
+      description:
+        "Fill in a short onboarding form about your company and campaign — AI writes the script and renders a short promo video for you.",
+      widget: "ai-video-generator",
+      order: 7,
+      metaTitle: "Free AI Video Generator — Promo Videos from a Company Brief",
+      metaDescription:
+        "Create promo videos with AI in minutes. Fill in your company details, video goals and promotion specifics, get a ready-made script plus a short AI-rendered clip. Free, no signup.",
+      howTo: `## How to create an AI promo video
+1. Complete the onboarding form: company name, industry, what you do, your audience and your slogan.
+2. Describe the video you want: goal (promotional, launch, explainer…), visual style, aspect ratio, clip length, render quality and script language.
+3. If you chose a **promotional video**, add the promotion specifics: offer, promo code, validity, call to action and landing URL.
+4. Review everything and hit **Generate video**. The AI writes a scene-by-scene script first, then renders a short clip from it.
+5. Watch the result, download the video and copy the script to record your own voiceover or reuse it anywhere.
+
+## Getting better videos
+- Be specific in the company description — concrete products and benefits beat generic marketing talk.
+- Short clips (5 seconds) are abstract and cinematic; longer clips can show a simple story.
+- Use **Fast render** while testing ideas and **High quality** for the final version.
+- The AI clip has no voiceover by design — use the generated script with any TTS tool or your own voice.`,
+      faqs: [
+        {
+          question: "What exactly do I get from the AI Video Generator?",
+          answer:
+            "Two deliverables: a complete video script (title, hook, scene-by-scene visuals, voiceover lines, on-screen text, call to action and hashtags) and a short AI-rendered video clip (5 or 10 seconds) generated from your brief. The script is yours to reuse in any video editor or with any voiceover tool.",
+        },
+        {
+          question: "How long does generation take?",
+          answer:
+            "The script is written in about 10-20 seconds. The video render usually takes 1-3 minutes, sometimes longer for high quality renders. You can keep the page open and watch the progress, and your recent videos are saved in the browser so you can come back to them.",
+        },
+        {
+          question: "Can I use the videos commercially?",
+          answer:
+            "Yes, the script and the generated clip are intended for commercial use such as social ads and product promos. AI-generated clips are short and best used as b-roll or hook footage — add your branding, voiceover and product shots in an editor for a full commercial.",
+        },
+        {
+          question: "Why does my video fail or look different from the script?",
+          answer:
+            "AI video models interpret prompts creatively and can occasionally fail on unusual subjects. If a render fails, tweak your description (avoid brand names, text overlays and people's likeness) and try again. The script is always delivered first, so you never lose the creative work.",
+        },
+      ],
+    },
   ];
 
   for (const t of sampleTools) {

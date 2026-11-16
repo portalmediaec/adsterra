@@ -89,6 +89,7 @@ const WIDGET_OPTIONS = [
   { value: "domain-generator", label: "Domain Name Generator" },
   { value: "hosting-calculator", label: "Hosting Cost Calculator" },
   { value: "link-shortener", label: "Link Shortener" },
+  { value: "ai-video-generator", label: "AI Video Generator" },
 ];
 
 const widgetLabel = (value: string) =>
