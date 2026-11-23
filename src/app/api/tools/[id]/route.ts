@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdminApi } from "@/lib/api-auth";
 import { slugify } from "@/lib/slug";
+import { getSiteUrl, submitToIndexNow } from "@/lib/indexnow";
+import { createToolAnnouncementDraft } from "@/lib/tool-launch";
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -106,6 +108,18 @@ export async function PUT(req: NextRequest, { params }: Params) {
     });
 
     if (!tool) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+    // Publish pipeline: ensure the announcement draft exists and submit for indexing.
+    if (tool.published) {
+      const siteUrl = getSiteUrl(req);
+      await createToolAnnouncementDraft({
+        name: tool.name,
+        slug: tool.slug,
+        description: tool.description,
+      }).catch((e) => console.log(`[tool-launch] draft skipped: ${e?.message ?? "unknown"}`));
+      await submitToIndexNow(siteUrl, [`${siteUrl}/tools/${tool.slug}`]);
+    }
+
     return NextResponse.json({ tool });
   } catch (err) {
     if (isUniqueConstraintError(err)) {

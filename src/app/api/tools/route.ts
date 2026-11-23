@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdminApi } from "@/lib/api-auth";
 import { slugify } from "@/lib/slug";
+import { getSiteUrl, submitToIndexNow } from "@/lib/indexnow";
+import { createToolAnnouncementDraft } from "@/lib/tool-launch";
 
 interface RawFaq {
   question?: unknown;
@@ -84,6 +86,17 @@ export async function POST(req: NextRequest) {
       },
       include: { faqs: { orderBy: { order: "asc" } } },
     });
+
+    // Publish pipeline: draft announcement post + IndexNow submission.
+    if (tool.published) {
+      const siteUrl = getSiteUrl(req);
+      await createToolAnnouncementDraft({
+        name: tool.name,
+        slug: tool.slug,
+        description: tool.description,
+      }).catch((e) => console.log(`[tool-launch] draft skipped: ${e?.message ?? "unknown"}`));
+      await submitToIndexNow(siteUrl, [`${siteUrl}/tools/${tool.slug}`, `${siteUrl}/tools`]);
+    }
 
     return NextResponse.json({ tool }, { status: 201 });
   } catch (err) {

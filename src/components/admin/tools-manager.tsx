@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Pencil, Trash2, Loader2, Save } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Save, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -67,6 +67,14 @@ export interface AdminTool {
   faqs: AdminToolFaq[];
 }
 
+interface GeneratedSeo {
+  description: string;
+  metaTitle: string;
+  metaDescription: string;
+  howTo: string;
+  faqs: AdminToolFaq[];
+}
+
 interface ToolFormState {
   name: string;
   slug: string;
@@ -95,6 +103,27 @@ const WIDGET_OPTIONS = [
 const widgetLabel = (value: string) =>
   WIDGET_OPTIONS.find((w) => w.value === value)?.label ?? value;
 
+function isGeneratedSeo(value: unknown): value is GeneratedSeo {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  if (
+    typeof v.description !== "string" ||
+    typeof v.metaTitle !== "string" ||
+    typeof v.metaDescription !== "string" ||
+    typeof v.howTo !== "string" ||
+    !Array.isArray(v.faqs)
+  ) {
+    return false;
+  }
+  return v.faqs.every(
+    (f): f is AdminToolFaq =>
+      typeof f === "object" &&
+      f !== null &&
+      typeof (f as Record<string, unknown>).question === "string" &&
+      typeof (f as Record<string, unknown>).answer === "string"
+  );
+}
+
 function emptyForm(): ToolFormState {
   return {
     name: "",
@@ -122,6 +151,7 @@ export function ToolsManager() {
   const [form, setForm] = React.useState<ToolFormState>(emptyForm);
   const [slugTouched, setSlugTouched] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
+  const [generating, setGenerating] = React.useState(false);
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -178,6 +208,40 @@ export function ToolsManager() {
 
   const removeFaq = (index: number) =>
     setForm((f) => ({ ...f, faqs: f.faqs.filter((_, i) => i !== index) }));
+
+  const generateSeo = async () => {
+    if (!form.name.trim() || generating) return;
+    setGenerating(true);
+    try {
+      const res = await fetch("/api/admin/tools/generate-seo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: form.name.trim(), description: form.description }),
+      });
+      const data: unknown = await res.json().catch(() => null);
+      if (!res.ok || !isGeneratedSeo(data)) {
+        let message = "Could not generate SEO content";
+        if (typeof data === "object" && data !== null) {
+          const v = data as Record<string, unknown>;
+          if (typeof v.error === "string") message = v.error;
+        }
+        throw new Error(message);
+      }
+      setForm((f) => ({
+        ...f,
+        description: data.description,
+        metaTitle: data.metaTitle,
+        metaDescription: data.metaDescription,
+        howTo: data.howTo,
+        faqs: data.faqs.map((faq) => ({ question: faq.question, answer: faq.answer })),
+      }));
+      toast.success("SEO content generated - review and edit before saving");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not generate SEO content");
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const onOpenChangeSafe = (open: boolean) => {
     if (saving) return;
@@ -446,9 +510,24 @@ export function ToolsManager() {
 
               {/* SEO block */}
               <div className="rounded-lg border border-border p-4">
-                <div className="mb-3 flex items-center gap-2">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
                   <Badge variant="secondary">SEO</Badge>
                   <span className="text-sm font-medium">Search &amp; social preview</span>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="ml-auto"
+                    onClick={generateSeo}
+                    disabled={!form.name.trim() || generating}
+                  >
+                    {generating ? (
+                      <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Sparkles className="mr-1 h-4 w-4" />
+                    )}
+                    {generating ? "Generating…" : "Generate SEO with AI"}
+                  </Button>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">

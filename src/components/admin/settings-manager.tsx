@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, RefreshCw, Save } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,6 +36,14 @@ const EMPTY: Settings = {
   defaultDirectLink: "",
 };
 
+function isKeyResponse(value: unknown): value is { key: string } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as Record<string, unknown>).key === "string"
+  );
+}
+
 export function SettingsManager() {
   const [form, setForm] = React.useState<Settings>(EMPTY);
   const [loading, setLoading] = React.useState(true);
@@ -52,6 +60,50 @@ export function SettingsManager() {
 
   const update = <K extends keyof Settings>(key: K, value: Settings[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
+
+  const [indexnowKey, setIndexnowKey] = React.useState<string | null>(null);
+  const [keyLoading, setKeyLoading] = React.useState(true);
+  const [regenerating, setRegenerating] = React.useState(false);
+  const [origin, setOrigin] = React.useState("");
+
+  React.useEffect(() => {
+    setOrigin(window.location.origin);
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/indexnow");
+        const data: unknown = await res.json().catch(() => null);
+        if (res.ok && isKeyResponse(data)) {
+          setIndexnowKey(data.key);
+        } else {
+          toast.error("Failed to load IndexNow key");
+        }
+      } catch {
+        toast.error("Failed to load IndexNow key");
+      } finally {
+        setKeyLoading(false);
+      }
+    })();
+  }, []);
+
+  const regenerateIndexNowKey = async () => {
+    setRegenerating(true);
+    try {
+      const res = await fetch("/api/admin/indexnow/regenerate", { method: "POST" });
+      const data: unknown = await res.json().catch(() => null);
+      if (res.ok && isKeyResponse(data)) {
+        setIndexnowKey(data.key);
+        toast.success(
+          "IndexNow key regenerated - update the key in your search console integrations if you use one"
+        );
+      } else {
+        toast.error("Failed to regenerate IndexNow key");
+      }
+    } catch {
+      toast.error("Failed to regenerate IndexNow key");
+    } finally {
+      setRegenerating(false);
+    }
+  };
 
   const save = async () => {
     setSaving(true);
@@ -156,6 +208,45 @@ export function SettingsManager() {
               Used only if the Ad Manager&rsquo;s &ldquo;Default Smart Direct Link&rdquo; slot is disabled.
             </p>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Automatic indexing (IndexNow)</CardTitle>
+          <CardDescription>
+            When you publish a tool or an article, ToolHub submits the URL automatically to the
+            IndexNow protocol (Google, Bing, Yandex). The key below is public and served at
+            /&#123;key&#125;.txt as required by the protocol.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0 flex-1 break-all rounded-md border border-border bg-muted px-3 py-2 font-mono text-sm">
+              {keyLoading ? (
+                <span className="text-muted-foreground">Loading…</span>
+              ) : indexnowKey ? (
+                indexnowKey
+              ) : (
+                <span className="text-muted-foreground">Unavailable</span>
+              )}
+            </div>
+            <Button
+              variant="outline"
+              onClick={regenerateIndexNowKey}
+              disabled={keyLoading || regenerating}
+            >
+              {regenerating ? (
+                <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="mr-1 h-4 w-4" />
+              )}
+              Regenerate key
+            </Button>
+          </div>
+          <p className="break-all text-xs text-muted-foreground">
+            {origin && indexnowKey ? `${origin}/${indexnowKey}.txt` : "https://your-domain.com/….txt"}
+          </p>
         </CardContent>
       </Card>
 

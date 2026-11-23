@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdminApi } from "@/lib/api-auth";
 import { slugify } from "@/lib/slug";
+import { getSiteUrl, submitToIndexNow } from "@/lib/indexnow";
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -61,6 +62,12 @@ export async function PUT(req: NextRequest, { params }: Params) {
     },
     include: { category: true },
   });
+
+  // Publish pipeline: submit for indexing whenever the post ends up published.
+  if (updated.published) {
+    const siteUrl = getSiteUrl(req);
+    await submitToIndexNow(siteUrl, [`${siteUrl}/blog/${updated.slug}`]);
+  }
 
   return NextResponse.json({ post: updated });
 }

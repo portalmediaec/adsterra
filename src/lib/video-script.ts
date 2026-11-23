@@ -3,6 +3,8 @@
  * brief sanitising, script parsing and label maps used to build the LLM prompt.
  */
 
+import { capString, extractJsonObject } from "./llm-json";
+
 export interface VideoBriefPromo {
   offer: string;
   promoCode: string;
@@ -116,8 +118,7 @@ export const LANGUAGE_LABELS: Record<string, string> = {
 
 /** Clip a string to a maximum length, trimming surrounding whitespace first. */
 function cap(value: unknown, max: number): string {
-  if (typeof value !== "string") return "";
-  return value.trim().slice(0, max);
+  return capString(value, max);
 }
 
 /**
@@ -192,45 +193,6 @@ export function sanitizeBrief(body: unknown): VideoBrief | { error: string } {
     keyMessage: cap(b.keyMessage, 300),
     promo,
   };
-}
-
-/** Extracts the first balanced JSON object found in a raw LLM response. */
-function extractJsonObject(raw: string): unknown {
-  const cleaned = raw.replace(/```json/gi, "```").trim();
-  const start = cleaned.indexOf("{");
-  if (start === -1) return null;
-  let depth = 0;
-  let inString = false;
-  let escaped = false;
-  for (let i = start; i < cleaned.length; i++) {
-    const ch = cleaned[i];
-    if (inString) {
-      if (escaped) escaped = false;
-      else if (ch === "\\") escaped = true;
-      else if (ch === '"') inString = false;
-      continue;
-    }
-    if (ch === '"') inString = true;
-    else if (ch === "{") depth++;
-    else if (ch === "}") {
-      depth--;
-      if (depth === 0) {
-        const slice = cleaned.slice(start, i + 1);
-        try {
-          return JSON.parse(slice);
-        } catch {
-          // Repair common LLM slip: bare #hashtag tokens left unquoted in arrays.
-          const repaired = slice.replace(/([{,\[]\s*)(#[A-Za-z0-9_]+)/g, '$1"$2"');
-          try {
-            return JSON.parse(repaired);
-          } catch {
-            return null;
-          }
-        }
-      }
-    }
-  }
-  return null;
 }
 
 /** Validates the raw LLM output into a well-formed VideoScript, or null. */
