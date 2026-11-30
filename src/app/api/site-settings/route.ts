@@ -48,7 +48,9 @@ export async function PUT(req: NextRequest) {
       googleVerification: body.googleVerification ?? existing.googleVerification,
       defaultDirectLink: body.defaultDirectLink ?? existing.defaultDirectLink,
     },
+    // Never return the row wholesale — it contains secrets (adsterraApiKey).
+    select: { id: true, updatedAt: true },
   });
 
-  return NextResponse.json({ settings: updated });
+  return NextResponse.json({ ok: true });
 }
