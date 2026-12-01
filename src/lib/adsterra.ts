@@ -1,20 +1,25 @@
 import { db } from "@/lib/db";
 
 /**
- * Adsterra Publisher API client (read-only statistics).
+ * Adsterra Publisher API v3 client (read-only statistics).
  *
- * Docs: https://api.adsterra.com/  — endpoint `GET https://api.adsterra.com/pub/v1/stat`
- * Auth: header `api-key: <API key>` (generated in the Adsterra dashboard under
- *       Profile → API → Generate key).
+ * Base URL:  https://api3.adsterratools.com/publisher
+ * Auth:      `X-API-Key` header with the token generated in the Adsterra
+ *            dashboard (Profile → API → Generate).
+ * Endpoints: - domains.json                       (account sites; used to validate keys)
+ *            - stats.json?start_date=YYYY-MM-DD&finish_date=YYYY-MM-DD&group_by=date
+ *              → { items: [{ date, impressions, clicks, cpm, ecpm, revenue }], total?, itemCount }
  *
- * The API is read-only: it returns performance stats (revenue, impressions,
- * clicks, conversions, CPM, CTR). It does NOT expose ad code creation or
- * website management, so those stay manual in the admin Ads tab.
+ * The API is read-only: it returns performance stats. It does NOT expose ad
+ * code creation or website management, so those stay manual in the admin Ads tab.
  */
 
-export const ADSTERRA_STAT_ENDPOINT = `${(
-  process.env.ADSTERRA_API_BASE || "https://api.adsterra.com"
-).replace(/\/$/, "")}/pub/v1/stat`;
+export const ADSTERRA_API_BASE = (
+  process.env.ADSTERRA_API_BASE || "https://api3.adsterratools.com"
+).replace(/\/$/, "");
+
+const STAT_ENDPOINT = `${ADSTERRA_API_BASE}/publisher/stats.json`;
+const DOMAINS_ENDPOINT = `${ADSTERRA_API_BASE}/publisher/domains.json`;
 
 export interface AdsterraDailyPoint {
   /** ISO date (YYYY-MM-DD) */
@@ -72,7 +77,7 @@ export async function setAdsterraApiKey(key: string | null): Promise<void> {
 }
 
 /* ------------------------------------------------------------------ */
-/* Normalisation helpers — Adsterra field names may vary               */
+/* Normalisation helpers — tolerate strings/numbers, missing fields    */
 /* ------------------------------------------------------------------ */
 
 type Row = Record<string, unknown>;
@@ -91,17 +96,10 @@ function pickDate(row: Row, aliases: string[]): string | null {
   for (const name of aliases) {
     const raw = row[name];
     if (raw === undefined || raw === null) continue;
-    // Unix seconds
     if (typeof raw === "number" && raw > 100_000_000) {
       const d = new Date(raw * 1000);
       if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
     }
-    // Unix milliseconds
-    if (typeof raw === "number" && raw > 100_000_000_000) {
-      const d = new Date(raw);
-      if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
-    }
-    // "YYYY-MM-DD" or ISO string
     const s = String(raw);
     const m = s.match(/(\d{4}-\d{2}-\d{2})/);
     if (m) return m[1];
@@ -110,26 +108,33 @@ function pickDate(row: Row, aliases: string[]): string | null {
 }
 
 function normalizeRow(row: Row): AdsterraDailyPoint | null {
-  const date = pickDate(row, ["date", "day", "day_date", "stat_date"]);
+  const date = pickDate(row, ["date", "day", "stat_date"]);
   if (!date) return null;
   return {
     date,
-    revenue: pickNumber(row, ["revenue", "earnings", "income", "amount"]),
-    impressions: pickNumber(row, ["impressions", "shows", "views"]),
-    clicks: pickNumber(row, ["clicks"]),
+    revenue: pickNumber(row, ["revenue", "earnings"]),
+    impressions: pickNumber(row, ["impressions", "impression", "impression_count", "shows"]),
+    clicks: pickNumber(row, ["clicks", "click"]),
     conversions: pickNumber(row, ["conversions", "leads", "actions"]),
   };
 }
 
-function normalizeTotals(row: Row): AdsterraTotals {
+function computeTotals(daily: AdsterraDailyPoint[]): AdsterraTotals {
+  const totals = daily.reduce(
+    (acc, p) => {
+      acc.revenue += p.revenue;
+      acc.impressions += p.impressions;
+      acc.clicks += p.clicks;
+      acc.conversions += p.conversions;
+      return acc;
+    },
+    { revenue: 0, impressions: 0, clicks: 0, conversions: 0 }
+  );
   return {
-    revenue: pickNumber(row, ["revenue", "earnings", "income"]),
-    impressions: pickNumber(row, ["impressions", "shows"]),
-    clicks: pickNumber(row, ["clicks"]),
-    conversions: pickNumber(row, ["conversions", "leads"]),
-    cpm: pickNumber(row, ["cpm", "ecpm", "cpm_f"]),
-    cpc: pickNumber(row, ["cpc", "cpc_f"]),
-    ctr: pickNumber(row, ["ctr"]),
+    ...totals,
+    cpm: totals.impressions > 0 ? (totals.revenue / totals.impressions) * 1000 : 0,
+    cpc: totals.clicks > 0 ? totals.revenue / totals.clicks : 0,
+    ctr: totals.impressions > 0 ? (totals.clicks / totals.impressions) * 100 : 0,
   };
 }
 
@@ -148,19 +153,15 @@ export function clearAdsterraCache(): void {
 /* Fetch + normalise                                                   */
 /* ------------------------------------------------------------------ */
 
-function buildQuery(dateFrom: Date, dateTo: Date): string {
-  const params = new URLSearchParams({
-    date_from: String(Math.floor(dateFrom.getTime() / 1000)),
-    date_to: String(Math.floor(dateTo.getTime() / 1000)),
-  });
-  return params.toString();
+function toDateParam(d: Date): string {
+  return d.toISOString().slice(0, 10);
 }
 
-async function rawStatRequest(apiKey: string, dateFrom: Date, dateTo: Date): Promise<unknown> {
-  const res = await fetch(`${ADSTERRA_STAT_ENDPOINT}?${buildQuery(dateFrom, dateTo)}`, {
+async function apiGet(apiKey: string, url: string): Promise<unknown> {
+  const res = await fetch(url, {
     headers: {
       Accept: "application/json",
-      "api-key": apiKey,
+      "X-API-Key": apiKey,
     },
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
@@ -169,9 +170,9 @@ async function rawStatRequest(apiKey: string, dateFrom: Date, dateTo: Date): Pro
   if (res.status === 401 || res.status === 403) {
     throw new Error("Invalid or inactive API key");
   }
-  if (res.status === 404) {
-    // Adsterra answers 404 when the api-key header is missing/invalid.
-    throw new Error("Invalid or inactive API key");
+  if (res.status === 422) {
+    const body = (await res.json().catch(() => null)) as { message?: string } | null;
+    throw new Error(body?.message || "Adsterra rejected the request parameters");
   }
   if (res.status === 429) {
     throw new Error("Adsterra API rate limit reached — try again in a minute");
@@ -188,8 +189,8 @@ async function rawStatRequest(apiKey: string, dateFrom: Date, dateTo: Date): Pro
 }
 
 /**
- * Fetch publisher stats for the last `days` days. Cached for 5 minutes.
- * Never throws — problems are reported via `result.error`.
+ * Fetch publisher stats for the last `days` days, grouped by day.
+ * Cached for 5 minutes. Never throws — problems are reported via `result.error`.
  */
 export async function getAdsterraStats(days: 7 | 14 | 30 = 7): Promise<AdsterraStatsResult> {
   const apiKey = await getAdsterraApiKey();
@@ -201,32 +202,22 @@ export async function getAdsterraStats(days: 7 | 14 | 30 = 7): Promise<AdsterraS
     return hit.payload;
   }
 
-  const dateTo = new Date();
-  const dateFrom = new Date(dateTo.getTime() - days * 24 * 60 * 60 * 1000);
+  const now = new Date();
+  const dateFrom = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  const url = `${STAT_ENDPOINT}?start_date=${toDateParam(dateFrom)}&finish_date=${toDateParam(now)}&group_by=date`;
 
   try {
-    const payload = (await rawStatRequest(apiKey, dateFrom, dateTo)) as Row;
+    const payload = (await apiGet(apiKey, url)) as Row;
+    const items = Array.isArray(payload.items) ? (payload.items as Row[]) : [];
 
-    const totalsRaw =
-      (payload.totals as Row | undefined) ??
-      (payload.total as Row | undefined) ??
-      (payload.summary as Row | undefined) ??
-      {};
-
-    const rowsRaw =
-      (Array.isArray(payload.data) ? (payload.data as Row[]) : undefined) ??
-      (Array.isArray(payload.rows) ? (payload.rows as Row[]) : undefined) ??
-      (Array.isArray(payload.stats) ? (payload.stats as Row[]) : undefined) ??
-      [];
-
-    const daily = rowsRaw
+    const daily = items
       .map((r) => normalizeRow(r))
       .filter((p): p is AdsterraDailyPoint => p !== null)
       .sort((a, b) => a.date.localeCompare(b.date));
 
     const result: AdsterraStatsResult = {
       connected: true,
-      totals: normalizeTotals(totalsRaw),
+      totals: computeTotals(daily),
       daily,
     };
 
@@ -242,13 +233,21 @@ export async function getAdsterraStats(days: 7 | 14 | 30 = 7): Promise<AdsterraS
   }
 }
 
-/** One-shot connection test used when saving a new API key. */
+/**
+ * One-shot connection test used when saving a new API key.
+ * `domains.json` is the lightest authenticated endpoint — a 200 means the key works.
+ */
 export async function testAdsterraKey(apiKey: string): Promise<{ ok: boolean; message: string }> {
-  const dateTo = new Date();
-  const dateFrom = new Date(dateTo.getTime() - 7 * 24 * 60 * 60 * 1000);
   try {
-    await rawStatRequest(apiKey, dateFrom, dateTo);
-    return { ok: true, message: "API key validated against Adsterra" };
+    const payload = (await apiGet(apiKey, DOMAINS_ENDPOINT)) as Row;
+    const count = Array.isArray(payload.items) ? payload.items.length : 0;
+    return {
+      ok: true,
+      message:
+        count > 0
+          ? `API key validated — ${count} website(s) found in your Adsterra account`
+          : "API key validated — no websites registered yet",
+    };
   } catch (err) {
     return {
       ok: false,
