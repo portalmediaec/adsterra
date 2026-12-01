@@ -22,6 +22,7 @@ interface SiteHeaderProps {
 const NAV = [
   { label: "Home", href: "/" },
   { label: "Tools", href: "/tools" },
+  { label: "Books", href: "/books" },
   { label: "Blog", href: "/#blog" },
 ];
 

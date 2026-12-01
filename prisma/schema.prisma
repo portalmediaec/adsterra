@@ -108,6 +108,40 @@ model AdSlot {
   updatedAt DateTime @updatedAt
 }
 
+model Book {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  author      String?
+  description String?
+  category    String? // free-form shelf label (e.g. "Negocios", "Tecnología")
+  language    String   @default("es")
+  pages       Int?
+  coverImage  String?  // external or /api/files/... cover URL
+  fileName    String   @default("book.pdf")
+  fileSize    Int      @default(0)
+  mimeType    String   @default("application/pdf")
+  fileData    Bytes?   // PDF bytes stored in DB (portable across dev/Vercel Postgres)
+  externalUrl String?  // optional external PDF URL (alternative to upload)
+  views       Int      @default(0)
+  downloads   Int      @default(0)
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published, createdAt])
+  @@index([category])
+}
+
+model UploadedFile {
+  id        String   @id @default(cuid())
+  fileName  String
+  mimeType  String
+  fileSize  Int
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
 model SiteSetting {
   id                  String   @id @default("singleton")
   siteName            String   @default("ToolHub")

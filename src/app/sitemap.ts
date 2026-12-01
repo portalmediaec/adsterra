@@ -6,9 +6,10 @@ import { getPublicSiteUrl } from "@/lib/site-url";
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, tools, settings] = await Promise.all([
+  const [posts, tools, books, settings] = await Promise.all([
     db.post.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
     db.tool.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
+    db.book.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
     getSettings(),
   ]);
 
@@ -18,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${base}/`, lastModified: lastNow, changeFrequency: "daily", priority: 1 },
     { url: `${base}/tools`, lastModified: lastNow, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/books`, lastModified: lastNow, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/privacy`, lastModified: lastNow, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/terms`, lastModified: lastNow, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/cookies`, lastModified: lastNow, changeFrequency: "yearly", priority: 0.3 },
@@ -38,8 +40,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  const bookRoutes: MetadataRoute.Sitemap = books.map((b) => ({
+    url: `${base}/books/${b.slug}`,
+    lastModified: b.updatedAt,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
   // Categories are surfaced via the home page; we keep sitemap lean.
   void settings;
 
-  return [...staticRoutes, ...toolRoutes, ...postRoutes];
+  return [...staticRoutes, ...toolRoutes, ...bookRoutes, ...postRoutes];
 }

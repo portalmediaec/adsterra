@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Wrench, BookOpen, Zap } from "lucide-react";
+import { ArrowRight, Wrench, BookOpen, Zap, Download } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { getDirectLink } from "@/lib/ads";
 import { ToolsGrid } from "@/components/site/tool-card";
 import { getPublishedTools } from "@/lib/tools";
 import { BlogGrid } from "@/components/site/blog-grid";
+import { BookCover } from "@/components/site/book-cover";
 import { DirectLinkButton } from "@/components/ads/DirectLinkButton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +16,7 @@ export const revalidate = 60;
 export default async function HomePage() {
   const [settings, directLink] = await Promise.all([getSettings(), getDirectLink()]);
 
-  const [posts, categories, tools] = await Promise.all([
+  const [posts, categories, tools, books] = await Promise.all([
     db.post.findMany({
       where: { published: true },
       orderBy: { createdAt: "desc" },
@@ -24,6 +25,21 @@ export default async function HomePage() {
     }),
     db.category.findMany({ orderBy: { name: "asc" } }),
     getPublishedTools(),
+    db.book.findMany({
+      where: { published: true },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        author: true,
+        category: true,
+        coverImage: true,
+        fileSize: true,
+        downloads: true,
+      },
+    }),
   ]);
 
   const serializedPosts = posts.map((p) => ({
@@ -118,6 +134,47 @@ export default async function HomePage() {
           </aside>
         </div>
       </section>
+
+      {/* Books */}
+      {books.length > 0 && (
+        <section id="books" className="border-t border-border/60">
+          <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-16">
+            <div className="mb-6 flex items-end justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Free PDF Books</h2>
+                <p className="text-muted-foreground">Read online or download from our digital library.</p>
+              </div>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/books">
+                  Browse library <ArrowRight className="ml-1 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {books.map((b) => (
+                <Link key={b.id} href={`/books/${b.slug}`} className="group">
+                  <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border/60 transition-shadow group-hover:shadow-md">
+                    <BookCover
+                      slug={b.slug}
+                      title={b.title}
+                      coverImage={b.coverImage}
+                      className="aspect-[3/4] w-full"
+                      sizesClass="text-3xl"
+                    />
+                    <div className="flex flex-1 flex-col gap-1.5 p-4">
+                      <p className="line-clamp-2 font-semibold leading-snug group-hover:underline">{b.title}</p>
+                      <p className="line-clamp-1 text-sm text-muted-foreground">{b.author || "Unknown"}</p>
+                      <span className="mt-auto flex items-center gap-1 text-xs text-muted-foreground">
+                        <Download className="h-3 w-3" /> {b.downloads} downloads
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Blog */}
       <section id="blog" className="border-t border-border/60 bg-muted/20">
