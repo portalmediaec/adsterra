@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { GlobalAds } from "@/components/ads/GlobalAds";
 import { getSettings } from "@/lib/settings";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const metadata: Metadata = {
     title: { default: title, template: `%s | ${s.siteName}` },
     description: s.description || s.tagline || "Free web tools and resource guides.",
-    metadataBase: new URL("https://example.com"),
+    metadataBase: new URL(getPublicSiteUrl()),
     openGraph: {
       type: "website",
       siteName: s.siteName,

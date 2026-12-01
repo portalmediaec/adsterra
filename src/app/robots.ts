@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin", "/api/", "/s/"],
     },
-    sitemap: "https://example.com/sitemap.xml",
+    sitemap: `${getPublicSiteUrl()}/sitemap.xml`,
   };
 }

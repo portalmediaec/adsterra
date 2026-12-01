@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 export const revalidate = 3600;
 
@@ -11,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getSettings(),
   ]);
 
-  const base = "https://example.com";
+  const base = getPublicSiteUrl();
   const lastNow = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [

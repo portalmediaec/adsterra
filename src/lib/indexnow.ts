@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 /**
  * IndexNow protocol helpers (https://www.indexnow.org).
@@ -43,12 +44,12 @@ export async function regenerateIndexNowKey(): Promise<string> {
 
 /** Best-effort public origin for canonical URLs (env override wins). */
 export function getSiteUrl(req: NextRequest): string {
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  if (envUrl) return envUrl.replace(/\/+$/, "");
+  const envUrl = getPublicSiteUrl();
+  if (envUrl !== "http://localhost:3000") return envUrl;
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
   const proto = req.headers.get("x-forwarded-proto") || "http";
   if (host) return `${proto}://${host}`;
-  return "http://localhost:3000";
+  return envUrl;
 }
 
 function isPublicHost(host: string): boolean {

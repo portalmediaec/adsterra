@@ -10,6 +10,7 @@ import {
   getToolDirectLink,
 } from "@/lib/tools";
 import { getAdSlot } from "@/lib/ads";
+import { getPublicSiteUrl } from "@/lib/site-url";
 import { AdUnit } from "@/components/ads/AdUnit";
 import { DirectLinkButton } from "@/components/ads/DirectLinkButton";
 import { ToolWidget } from "@/components/tools/widget-renderer";
@@ -23,7 +24,7 @@ import {
 
 export const revalidate = 60;
 
-const SITE_URL = "https://example.com";
+const SITE_URL = getPublicSiteUrl();
 
 /** Pre-render published tool pages at build time. */
 export async function generateStaticParams() {
