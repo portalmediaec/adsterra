@@ -26,13 +26,19 @@ export const revalidate = 60;
 
 const SITE_URL = getPublicSiteUrl();
 
-/** Pre-render published tool pages at build time. */
+/** Pre-render published tool pages at build time. Never throws so a
+ * Vercel build without a reachable DB still succeeds (pages render on demand). */
 export async function generateStaticParams() {
-  const tools = await db.tool.findMany({
-    where: { published: true },
-    select: { slug: true },
-  });
-  return tools.map((t) => ({ slug: t.slug }));
+  try {
+    const tools = await db.tool.findMany({
+      where: { published: true },
+      select: { slug: true },
+    });
+    return tools.map((t) => ({ slug: t.slug }));
+  } catch (error) {
+    console.error("[tools] generateStaticParams: DB unavailable:", (error as Error).message);
+    return [];
+  }
 }
 
 export async function generateMetadata({

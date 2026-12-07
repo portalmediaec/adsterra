@@ -156,6 +156,7 @@ model SiteSetting {
   defaultDirectLink   String? // global Smart Direct Link used by buttons
   indexNowKey         String? // IndexNow protocol key (public, served at /{key}.txt)
   adsterraApiKey      String? // Adsterra Publisher API key (secret, admin-only stats)
+  jobsReferralUrl     String? // External referral link used by the /jobs page (e.g. micro1)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 }

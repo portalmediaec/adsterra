@@ -21,10 +21,16 @@ import type { Components } from "react-markdown";
 
 export const revalidate = 60;
 
-/** Pre-render published articles at build time. */
+/** Pre-render published articles at build time. Never throws so a
+ * Vercel build without a reachable DB still succeeds (pages render on demand). */
 export async function generateStaticParams() {
-  const posts = await db.post.findMany({ where: { published: true }, select: { slug: true } });
-  return posts.map((p) => ({ slug: p.slug }));
+  try {
+    const posts = await db.post.findMany({ where: { published: true }, select: { slug: true } });
+    return posts.map((p) => ({ slug: p.slug }));
+  } catch (error) {
+    console.error("[blog] generateStaticParams: DB unavailable:", (error as Error).message);
+    return [];
+  }
 }
 
 export async function generateMetadata({

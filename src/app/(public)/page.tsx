@@ -16,31 +16,20 @@ export const revalidate = 60;
 export default async function HomePage() {
   const [settings, directLink] = await Promise.all([getSettings(), getDirectLink()]);
 
-  const [posts, categories, tools, books] = await Promise.all([
-    db.post.findMany({
-      where: { published: true },
-      orderBy: { createdAt: "desc" },
-      take: 9,
-      include: { category: true },
-    }),
-    db.category.findMany({ orderBy: { name: "asc" } }),
-    getPublishedTools(),
-    db.book.findMany({
-      where: { published: true },
-      orderBy: { createdAt: "desc" },
-      take: 4,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        author: true,
-        category: true,
-        coverImage: true,
-        fileSize: true,
-        downloads: true,
-      },
-    }),
-  ]);
+  let posts: Awaited<ReturnType<typeof loadHomeContent>>["posts"] = [];
+  let categories: Awaited<ReturnType<typeof loadHomeContent>>["categories"] = [];
+  let tools: Awaited<ReturnType<typeof loadHomeContent>>["tools"] = [];
+  let books: Awaited<ReturnType<typeof loadHomeContent>>["books"] = [];
+  try {
+    const content = await loadHomeContent();
+    posts = content.posts;
+    categories = content.categories;
+    tools = content.tools;
+    books = content.books;
+  } catch (error) {
+    // Never break the build: if the DB is unreachable the homepage renders empty.
+    console.error("[home] DB unavailable, rendering empty sections:", (error as Error).message);
+  }
 
   const serializedPosts = posts.map((p) => ({
     id: p.id,
@@ -131,6 +120,17 @@ export default async function HomePage() {
                 ))}
               </div>
             </div>
+            <div className="rounded-xl border border-border/60 bg-muted/30 p-5">
+              <h3 className="font-semibold">Remote AI Jobs</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Get paid to train AI models from home. Free to apply, flexible hours, worldwide.
+              </p>
+              <Button asChild variant="outline" className="mt-4 w-full">
+                <Link href="/jobs">
+                  Explore openings <ArrowRight className="ml-1 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </aside>
         </div>
       </section>
@@ -195,4 +195,35 @@ export default async function HomePage() {
       </section>
     </div>
   );
+}
+
+/** Homepage data in one pass. Throws only if the DB is unreachable —
+ * the caller catches and renders empty sections so builds never fail. */
+async function loadHomeContent() {
+  const [posts, categories, tools, books] = await Promise.all([
+    db.post.findMany({
+      where: { published: true },
+      orderBy: { createdAt: "desc" },
+      take: 9,
+      include: { category: true },
+    }),
+    db.category.findMany({ orderBy: { name: "asc" } }),
+    getPublishedTools(),
+    db.book.findMany({
+      where: { published: true },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        author: true,
+        category: true,
+        coverImage: true,
+        fileSize: true,
+        downloads: true,
+      },
+    }),
+  ]);
+  return { posts, categories, tools, books };
 }

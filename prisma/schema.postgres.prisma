@@ -1,0 +1,167 @@
+// PRODUCTION schema (PostgreSQL / Neon / Vercel).
+// Keep models in sync with prisma/schema.prisma (local dev / SQLite).
+// This file is selected automatically by scripts/prisma-build.mjs when
+// DATABASE_URL starts with postgres:// or postgresql://
+
+// Prisma schema for the Tools + Blog + Ad-monetization platform.
+// Equivalent SQL tables: categories, posts, ad_slots, site_settings.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  color     String?  // optional accent for badges
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  posts     Post[]
+}
+
+model Post {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  excerpt       String?
+  content       String   // Markdown body
+  coverImage    String?
+  published     Boolean  @default(false)
+  featured      Boolean  @default(false)
+
+  // SEO block
+  metaTitle       String?
+  metaDescription String?
+
+  // Optional per-article Smart Direct Link override
+  directLinkOverride String?
+  directLinkLabel    String?
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, createdAt])
+  @@index([categoryId])
+}
+
+model Tool {
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  name               String
+  description        String   @default("")
+  widget             String   @default("qr-generator") // qr-generator | qr-reader | future widgets
+  howTo              String   @default("") // Markdown instructions shown below the widget
+  metaTitle          String?
+  metaDescription    String?
+  directLinkOverride String?
+  directLinkLabel    String?
+  published          Boolean  @default(true)
+  order              Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  faqs               ToolFaq[]
+}
+
+model ToolFaq {
+  id       String @id @default(cuid())
+  toolId   String
+  tool     Tool   @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  question String
+  answer   String
+  order    Int    @default(0)
+
+  @@index([toolId])
+}
+
+model ShortLink {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  url       String
+  clicks    Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model VideoJob {
+  id        String   @id @default(cuid())
+  taskId    String?  // AI video generation task id (used for async status polling)
+  status    String   @default("scripting") // scripting | generating | completed | failed
+  brief     String   // JSON blob with the onboarding form data (company + video + promo)
+  script    String?  // JSON blob: { title, hook, scenes[], cta, hashtags[], videoPrompt }
+  videoUrl  String?
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, updatedAt])
+}
+
+model AdSlot {
+  id        String   @id // stable key: header | sidebar | in-article | social-bar | popunder | direct-link
+  name      String
+  code      String   @default("")
+  enabled   Boolean  @default(false)
+  device    String   @default("all") // all | mobile | desktop
+  updatedAt DateTime @updatedAt
+}
+
+model Book {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  author      String?
+  description String?
+  category    String? // free-form shelf label (e.g. "Negocios", "Tecnología")
+  language    String   @default("es")
+  pages       Int?
+  coverImage  String?  // external or /api/files/... cover URL
+  fileName    String   @default("book.pdf")
+  fileSize    Int      @default(0)
+  mimeType    String   @default("application/pdf")
+  fileData    Bytes?   // PDF bytes stored in DB (portable across dev/Vercel Postgres)
+  externalUrl String?  // optional external PDF URL (alternative to upload)
+  views       Int      @default(0)
+  downloads   Int      @default(0)
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published, createdAt])
+  @@index([category])
+}
+
+model UploadedFile {
+  id        String   @id @default(cuid())
+  fileName  String
+  mimeType  String
+  fileSize  Int
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
+model SiteSetting {
+  id                  String   @id @default("singleton")
+  siteName            String   @default("ToolHub")
+  tagline             String?
+  logo                String?
+  description         String?
+  pinterest           String?
+  xUrl                String?
+  facebook            String?
+  contactEmail        String?
+  googleVerification  String? // google-site-verification meta content
+  defaultDirectLink   String? // global Smart Direct Link used by buttons
+  indexNowKey         String? // IndexNow protocol key (public, served at /{key}.txt)
+  adsterraApiKey      String? // Adsterra Publisher API key (secret, admin-only stats)
+  jobsReferralUrl     String? // External referral link used by the /jobs page (e.g. micro1)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}

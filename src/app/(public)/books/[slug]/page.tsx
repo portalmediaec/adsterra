@@ -24,10 +24,16 @@ import { Button } from "@/components/ui/button";
 
 export const revalidate = 60;
 
-/** Pre-render published books at build time. */
+/** Pre-render published books at build time. Never throws so a
+ * Vercel build without a reachable DB still succeeds (pages render on demand). */
 export async function generateStaticParams() {
-  const books = await db.book.findMany({ where: { published: true }, select: { slug: true } });
-  return books.map((b) => ({ slug: b.slug }));
+  try {
+    const books = await db.book.findMany({ where: { published: true }, select: { slug: true } });
+    return books.map((b) => ({ slug: b.slug }));
+  } catch (error) {
+    console.error("[books] generateStaticParams: DB unavailable:", (error as Error).message);
+    return [];
+  }
 }
 
 export async function generateMetadata({

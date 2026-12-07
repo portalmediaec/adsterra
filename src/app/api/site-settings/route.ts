@@ -20,6 +20,7 @@ export async function GET() {
       contactEmail: settings.contactEmail,
       googleVerification: settings.googleVerification,
       defaultDirectLink: settings.defaultDirectLink,
+      jobsReferralUrl: settings.jobsReferralUrl,
     },
   });
 }
@@ -47,6 +48,7 @@ export async function PUT(req: NextRequest) {
       contactEmail: body.contactEmail ?? existing.contactEmail,
       googleVerification: body.googleVerification ?? existing.googleVerification,
       defaultDirectLink: body.defaultDirectLink ?? existing.defaultDirectLink,
+      jobsReferralUrl: body.jobsReferralUrl ?? existing.jobsReferralUrl,
     },
     // Never return the row wholesale — it contains secrets (adsterraApiKey).
     select: { id: true, updatedAt: true },

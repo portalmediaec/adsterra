@@ -104,7 +104,13 @@ export function SiteFooter({ settings }: SiteFooterProps) {
           <p>
             © {year} {settings.siteName}. All rights reserved.
           </p>
-          <p>Built with Next.js · Monetized with ad-supported free tools.</p>
+          <p>
+            <Link href="/jobs" className="transition-colors hover:text-foreground">
+              Remote AI Jobs
+            </Link>
+            <span className="mx-2">·</span>
+            Built with Next.js · Monetized with ad-supported free tools.
+          </p>
         </div>
       </div>
     </footer>

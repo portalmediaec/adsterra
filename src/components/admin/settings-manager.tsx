@@ -21,6 +21,7 @@ interface Settings {
   contactEmail: string | null;
   googleVerification: string | null;
   defaultDirectLink: string | null;
+  jobsReferralUrl: string | null;
 }
 
 const EMPTY: Settings = {
@@ -34,6 +35,7 @@ const EMPTY: Settings = {
   contactEmail: "",
   googleVerification: "",
   defaultDirectLink: "",
+  jobsReferralUrl: "",
 };
 
 function isKeyResponse(value: unknown): value is { key: string } {
@@ -189,7 +191,7 @@ export function SettingsManager() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">SEO & verification</CardTitle>
+          <CardTitle className="text-base">SEO &amp; verification</CardTitle>
           <CardDescription>Google Search Console verification content value.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
@@ -206,6 +208,31 @@ export function SettingsManager() {
             <Input id="ddl" value={form.defaultDirectLink || ""} onChange={(e) => update("defaultDirectLink", e.target.value)} placeholder="https://…/smart-direct-link" />
             <p className="text-xs text-muted-foreground">
               Used only if the Ad Manager&rsquo;s &ldquo;Default Smart Direct Link&rdquo; slot is disabled.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Monetization — Referral programs</CardTitle>
+          <CardDescription>
+            External referral links used by site sections. Every Apply button on the /jobs page
+            points to this URL, so referral credit is attributed to your account.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="jobsReferralUrl">Jobs page referral link (micro1)</Label>
+            <Input
+              id="jobsReferralUrl"
+              value={form.jobsReferralUrl || ""}
+              onChange={(e) => update("jobsReferralUrl", e.target.value)}
+              placeholder="https://refer.micro1.ai/referral/jobs?referralCode=…"
+            />
+            <p className="text-xs text-muted-foreground">
+              micro1 pays up to $3,000 for every referred candidate that gets hired and works 10 hours.
+              Leave empty to use the built-in default link.
             </p>
           </div>
         </CardContent>
